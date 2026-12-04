@@ -114,7 +114,6 @@ void ExecuteList::dataChanged()
             }
         }
     }
-    itemCount = 0;
     if (!cmnd.isEmpty()) {
         for (int i : std::views::iota(0, maxNum)) {
             int p = 0;
@@ -130,7 +129,6 @@ void ExecuteList::dataChanged()
             }
             const auto localTime = cur.toLocalTime().toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm t"));
             rows.push_back(std::make_unique<Execute>(cmnd.at(p), localTime));
-            itemCount++;
             date[p] = CronTime(cmnd.at(p)->getTime()).getNextTime(cur, debianClock);
         }
     }
@@ -172,7 +170,7 @@ void ExecuteList::changeCurrent(Crontab *cron, TCommand *cmnd)
         }
     }
 
-    countLabel->setText(QStringLiteral("%1/%2").arg(sel).arg(itemCount));
+    countLabel->setText(QStringLiteral("%1/%2").arg(sel).arg(executes.size()));
     executeModel->doSort();
 }
 

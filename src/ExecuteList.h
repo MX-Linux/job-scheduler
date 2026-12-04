@@ -45,7 +45,6 @@ public slots:
     void setVisible(bool flag) override;
 
 private:
-    int itemCount {};
     QLabel *countLabel;
     ExecuteModel *executeModel;
     std::vector<std::unique_ptr<Crontab>> *crontabs;
