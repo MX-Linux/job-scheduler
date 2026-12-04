@@ -109,15 +109,15 @@ Crontab::~Crontab() = default;
 
 QString Crontab::getCrontab(const QString &user)
 {
-    QString ret;
+    QByteArray contents;
     estr = QLatin1String("");
     if (isSystemCron(user)) {
         QFile f(user);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
             estr = QStringLiteral("can't open %1\n\n%2").arg(user, f.errorString());
-            return ret;
+            return {};
         }
-        ret = QString::fromUtf8(f.readAll());
+        contents = f.readAll();
         if (f.error() != QFileDevice::NoError) {
             estr = QObject::tr("Cannot read %1: %2").arg(user, f.errorString());
             return {};
@@ -137,13 +137,13 @@ QString Crontab::getCrontab(const QString &user)
         if (!p.waitForStarted(kCrontabProcessTimeoutMs)) {
             estr = "can't get crontab\n\nQProcess::waitForStarted():" + QString::number(p.error());
             killAndReap(p);
-            return ret;
+            return {};
         }
 
         if (!p.waitForFinished(kCrontabProcessTimeoutMs)) {
             estr = "can't read crontab\n\nQProcess::waitForFinished():" + QString::number(p.error());
             killAndReap(p);
-            return ret;
+            return {};
         }
 
         QString err = QString::fromUtf8(p.readAllStandardError());
@@ -153,12 +153,17 @@ QString Crontab::getCrontab(const QString &user)
         }
         if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
             estr = "crontab read error\n\n" + err;
-            return ret;
+            return {};
         }
 
-        ret = QString::fromUtf8(p.readAllStandardOutput());
+        contents = p.readAllStandardOutput();
     }
-    return ret;
+    QStringDecoder decode(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    const QString text = decode(contents);
+    if (decode.hasError()) {
+        estr = QObject::tr("%1 contains invalid UTF-8. Edit it with an editor that supports its encoding.").arg(user);
+    }
+    return text;
 }
 
 bool Crontab::putCrontab(const QString &text)

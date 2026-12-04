@@ -19,6 +19,7 @@ private slots:
     void commandWhitespaceSurvivesSave();
     void assignmentValuesSurviveSave();
     void staleWriterCannotReplaceCrontab();
+    void invalidUtf8PreventsSave();
     void scopedVariablesPreventLossySave();
     void trailingAndStandaloneCommentsSurviveSave();
 };
@@ -151,6 +152,22 @@ void TstCrontab::staleWriterCannotReplaceCrontab()
     QVERIFY(second.estr.contains("Reload"));
     QVERIFY(fixture.open(QIODevice::ReadOnly));
     QCOMPARE(fixture.readAll(), QByteArray("@daily echo external\n"));
+}
+
+void TstCrontab::invalidUtf8PreventsSave()
+{
+    QTemporaryDir dir;
+    QFile listing(dir.filePath("crontab"));
+    QVERIFY(listing.open(QIODevice::WriteOnly));
+    listing.write("#!/bin/sh\nprintf '@daily echo \\303'\n");
+    listing.close();
+    QVERIFY(listing.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+    const auto oldPath = qgetenv("PATH");
+    const auto restorePath = qScopeGuard([oldPath] { qputenv("PATH", oldPath); });
+    qputenv("PATH", dir.path().toUtf8() + ':' + oldPath);
+    Crontab table(Clib::uName());
+    QVERIFY(!table.saveRestriction().isEmpty());
+    QVERIFY(!table.putCrontab());
 }
 
 QTEST_GUILESS_MAIN(TstCrontab)
