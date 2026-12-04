@@ -165,7 +165,11 @@ void CronView::changeCurrent(TCommand *cmnd)
 }
 void CronView::tCommandMoved(TCommand *cmnd)
 {
-    changeCurrent(cmnd);
+    if (getCurrentTCommand() == cmnd) {
+        emit viewSelected(cmnd->getParent(), cmnd);
+    } else {
+        changeCurrent(cmnd);
+    }
     emit dataChanged();
 }
 
