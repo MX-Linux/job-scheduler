@@ -13,6 +13,7 @@ Package: job-scheduler
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
+         pkexec | policykit-1,
          cron | cronie
 Recommends: x-terminal-emulator
 Description: Graphical job scheduling utility for Linux
