@@ -7,22 +7,35 @@
 
 ##launch job-scheduler
 ready_args=()
-if [[ $# == 1 && $1 == --notify-ready ]]; then
+if [[ ${1:-} == --notify-ready ]]; then
     ready_args=(--notify-ready)
+    shift
 fi
 
 if [ "$EUID" != 0 ]; then
     # normal user
 
-    # wayland fix (chkboom)
-    if [ x"$WAYLAND_DISPLAY" != "x" ] && [ -n "${WAYLAND_DISPLAY##/*}" ]; then
-      export WAYLAND_DISPLAY=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY
+    wayland_args=()
+    if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+        socket=$WAYLAND_DISPLAY
+        if [[ $socket != /* ]]; then
+            socket=${XDG_RUNTIME_DIR:-/run/user/$UID}/$socket
+        fi
+        wayland_args=(--wayland-display "$socket")
     fi
 
-    pkexec /usr/bin/job-scheduler-launcher "${ready_args[@]}"
+    pkexec /usr/bin/job-scheduler-launcher "${ready_args[@]}" "${wayland_args[@]}"
 
 else
     # root user
+    if (( $# )); then
+        if [[ $# != 2 || $1 != --wayland-display || $2 != /* || ! -S $2 ||
+              ! ${PKEXEC_UID:-} =~ ^[0-9]+$ || $(stat -Lc %u -- "$2") != "$PKEXEC_UID" ]]; then
+            echo "job-scheduler: invalid Wayland socket for the invoking user" >&2
+            exit 1
+        fi
+        export WAYLAND_DISPLAY="$2"
+    fi
 
     # set XDG_RUNTIME_DIR - create a valid runtime dir
     if [ "$XDG_RUNTIME_DIR" != "/run/user/0" ]; then
@@ -42,7 +55,7 @@ else
         case "$key" in
             LANG|LANGUAGE|LC_ALL|LC_ADDRESS|LC_COLLATE|LC_CTYPE|LC_IDENTIFICATION|\
             LC_MEASUREMENT|LC_MESSAGES|LC_MONETARY|LC_NAME|LC_NUMERIC|LC_PAPER|LC_TELEPHONE|LC_TIME|\
-            DESKTOP_SESSION|KDE_FULL_SESSION|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE|WAYLAND_DISPLAY|\
+            DESKTOP_SESSION|KDE_FULL_SESSION|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE|\
             QT_QPA_PLATFORMTHEME|QT_STYLE_OVERRIDE|QT_SCALE_FACTOR|QT_AUTO_SCREEN_SCALE_FACTOR|\
             QT_SCREEN_SCALE_FACTORS|QT_FONT_DPI)
                 export "$setting"

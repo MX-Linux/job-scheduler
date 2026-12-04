@@ -43,7 +43,10 @@ int main(int argc, char *argv[])
         qputenv("XDG_RUNTIME_DIR", "/run/user/0");
         qputenv("HOME", "/root");
     } else { // when switching between modes we need to reset the HOME and XDG_RUNTME_DIR
-        qputenv("XDG_RUNTIME_DIR", "/run/user/" + QString::number(getuid()).toUtf8());
+        const auto runtimeDir = qgetenv("XDG_RUNTIME_DIR");
+        if (runtimeDir.isEmpty() || runtimeDir == "/run/user/0") {
+            qputenv("XDG_RUNTIME_DIR", "/run/user/" + QString::number(getuid()).toUtf8());
+        }
         qputenv("HOME", Clib::uHome().toUtf8());
     }
     // Set Qt platform to XCB (X11) if not already set and we're in X11 environment
