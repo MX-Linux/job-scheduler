@@ -11,7 +11,6 @@
 
 #include <QDialog>
 #include <QString>
-#include <QTextEdit>
 
 class QTextEdit;
 
@@ -21,11 +20,9 @@ class SaveDialog : public QDialog
 
 public:
     SaveDialog(const QString &user, const QString &text, QWidget *parent = nullptr);
-    QString getText() const
-    {
-        return cronText->toPlainText();
-    }
+    QString getText() const;
 
 private:
     QTextEdit *cronText;
+    QString originalText;
 };

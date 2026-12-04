@@ -12,11 +12,12 @@
 #include <QBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QTextEdit>
 #include <QtGui>
 
 #include "constants.h"
 SaveDialog::SaveDialog(const QString &user, const QString &text, QWidget *parent)
-    : QDialog(parent)
+    : QDialog(parent), originalText(text)
 {
     setWindowTitle(tr("Save New Schedule"));
     setWindowIcon(QIcon(":/images/job-scheduler.svg"));
@@ -45,6 +46,7 @@ SaveDialog::SaveDialog(const QString &user, const QString &text, QWidget *parent
     }
     userLabel->setFrameStyle(QFrame::Panel | QFrame::Sunken);
 
+    cronText->setAcceptRichText(false);
     cronText->setPlainText(text);
 
     setLayout(mainLayout);
@@ -53,4 +55,14 @@ SaveDialog::SaveDialog(const QString &user, const QString &text, QWidget *parent
     connect(cancelButton, &QPushButton::clicked, this, &SaveDialog::reject);
 
     resize(JobScheduler::SAVE_DIALOG_WIDTH, JobScheduler::SAVE_DIALOG_HEIGHT);
+}
+
+QString SaveDialog::getText() const
+{
+    if (!cronText->document()->isModified()) {
+        return originalText;
+    }
+    return cronText->document()->toRawText()
+        .replace(QChar::ParagraphSeparator, QLatin1Char('\n'))
+        .replace(QChar::LineSeparator, QLatin1Char('\n'));
 }
