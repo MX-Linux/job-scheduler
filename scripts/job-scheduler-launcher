@@ -6,6 +6,10 @@
 # based on mx-pkexec wrapper
 
 ##launch job-scheduler
+ready_args=()
+if [[ $# == 1 && $1 == --notify-ready ]]; then
+    ready_args=(--notify-ready)
+fi
 
 if [ "$EUID" != 0 ]; then
     # normal user
@@ -15,7 +19,7 @@ if [ "$EUID" != 0 ]; then
       export WAYLAND_DISPLAY=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY
     fi
 
-    pkexec /usr/bin/job-scheduler-launcher
+    pkexec /usr/bin/job-scheduler-launcher "${ready_args[@]}"
 
 else
     # root user
@@ -49,7 +53,7 @@ else
     RUN="/usr/bin/job-scheduler"
     echo Starting  "$RUN"
     command -v "$RUN" >/dev/null || { echo "job-scheduler: Command '$RUN' not found"; exit 1; }
-    exec "$RUN"
+    exec "$RUN" "${ready_args[@]}"
 fi
 
 exit

@@ -35,7 +35,7 @@ public:
 
 private slots:
     void changeUser();
-    void saveCron();
+    bool saveCron();
     void reloadCron();
     void dataChanged();
     void changeCurrent(Crontab *cron, TCommand *cmnd);
@@ -45,6 +45,7 @@ private slots:
 signals:
 
 private:
+    void startSession(const QString &program, QStringList args);
     void createActions();
     void createMenus();
     void createToolBar();

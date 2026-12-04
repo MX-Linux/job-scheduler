@@ -76,7 +76,8 @@ set -eu
 prefix=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)/usr
 # pkexec clears the display environment. Restore the session endpoints supplied by the GUI.
 if [ "${1:-}" = --admin-session ]; then
-    [ "$#" -eq 4 ] && [ "$(id -u)" -eq 0 ] || exit 1
+    [ "$(id -u)" -eq 0 ] || exit 1
+    [ "$#" -eq 4 ] || { [ "$#" -eq 5 ] && [ "$5" = --notify-ready ]; } || exit 1
     export DISPLAY="$2" XAUTHORITY="$3" WAYLAND_DISPLAY="$4"
     shift 4
 fi

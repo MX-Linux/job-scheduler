@@ -12,6 +12,8 @@
 
 namespace JobScheduler {
 
+inline constexpr char SESSION_READY[] = "\njob-scheduler session ready\n";
+
 // Time constants
 constexpr int MINUTES_PER_HOUR = 60;
 constexpr int HOURS_PER_DAY = 24;

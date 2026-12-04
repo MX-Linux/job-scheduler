@@ -16,9 +16,11 @@
 
 #include "Clib.h"
 #include "MainWindow.h"
+#include "constants.h"
 #include <unistd.h>
 
 #include <cstdio>
+#include <csignal>
 #include <cstring>
 
 int main(int argc, char *argv[])
@@ -74,5 +76,12 @@ int main(int argc, char *argv[])
 
     MainWindow window;
     window.show();
+    if (argc == 2 && std::strcmp(argv[1], "--notify-ready") == 0) {
+        const auto previous = std::signal(SIGPIPE, SIG_IGN);
+        std::fputs(JobScheduler::SESSION_READY, stdout);
+        std::fflush(stdout);
+        ::dup2(STDERR_FILENO, STDOUT_FILENO);
+        std::signal(SIGPIPE, previous);
+    }
     return QApplication::exec();
 }

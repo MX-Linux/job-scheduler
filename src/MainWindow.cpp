@@ -22,10 +22,13 @@
 #include <QMessageBox>
 #include <QProcess>
 #include <QSplitter>
+#include <QSocketNotifier>
 #include <QStatusBar>
 #include <QToolBar>
 #include <memory>
 #include <vector>
+#include <cerrno>
+#include <fcntl.h>
 
 #include "Clib.h"
 #include "CronModel.h"
@@ -147,7 +150,9 @@ MainWindow::~MainWindow() = default;
 
 void MainWindow::changeUser()
 {
-    saveCron();
+    if (!saveCron()) {
+        return;
+    }
     if (Clib::uId() != 0) {
 #ifdef APPIMAGE_BUILD
         QString wayland = qEnvironmentVariable("WAYLAND_DISPLAY");
@@ -157,14 +162,10 @@ void MainWindow::changeUser()
         const QStringList args {qEnvironmentVariable("APPIMAGE"), QStringLiteral("--admin-session"),
                                 qEnvironmentVariable("DISPLAY"), qEnvironmentVariable("XAUTHORITY", QDir::home().filePath(".Xauthority")),
                                 wayland};
-        const bool started = QProcess::startDetached(QStringLiteral("pkexec"), args);
+        startSession(QStringLiteral("pkexec"), args);
 #else
-        const bool started = QProcess::startDetached(QStringLiteral("job-scheduler-launcher"), {});
+        startSession(QStringLiteral("job-scheduler-launcher"), {});
 #endif
-        if (!started) {
-            QMessageBox::critical(this, tr("Job Scheduler"), tr("Failed to start job-scheduler-launcher."));
-            return;
-        }
     } else {
 #ifdef APPIMAGE_BUILD
         bool validUid = false;
@@ -189,13 +190,57 @@ void MainWindow::changeUser()
 #else
         const QString executable = QStringLiteral("job-scheduler");
 #endif
-        if (!QProcess::startDetached(QStringLiteral("runuser"),
-                                     {QStringLiteral("-u"), user, executable})) {
-            QMessageBox::critical(this, tr("Job Scheduler"), tr("Failed to start job-scheduler as %1.").arg(user));
+        startSession(QStringLiteral("runuser"), {QStringLiteral("-u"), user, QStringLiteral("--"), executable});
+    }
+}
+
+void MainWindow::startSession(const QString &program, QStringList args)
+{
+    // stdout survives pkexec and runuser. EOF before the ready message means
+    // authentication was cancelled or the new GUI failed to initialize.
+    int channel[2];
+    if (::pipe2(channel, O_CLOEXEC) != 0) {
+        QMessageBox::critical(this, tr("Job Scheduler"), tr("Could not start the new session."));
+        return;
+    }
+    QProcess launcher;
+    launcher.setProgram(program);
+    args.append(QStringLiteral("--notify-ready"));
+    launcher.setArguments(args);
+    launcher.setStandardOutputFile(QStringLiteral("/proc/self/fd/%1").arg(channel[1]));
+    const bool started = launcher.startDetached();
+    ::close(channel[1]);
+    if (!started) {
+        ::close(channel[0]);
+        QMessageBox::critical(this, tr("Job Scheduler"), launcher.errorString());
+        return;
+    }
+
+    chuserAction->setEnabled(false);
+    auto *notifier = new QSocketNotifier(channel[0], QSocketNotifier::Read, this);
+    connect(notifier, &QObject::destroyed, [fd = channel[0]] { ::close(fd); });
+    connect(notifier, &QSocketNotifier::activated, this, [this, notifier, output = QByteArray()]() mutable {
+        char buffer[1024];
+        const auto count = ::read(notifier->socket(), buffer, sizeof(buffer));
+        if (count < 0 && errno == EINTR) {
             return;
         }
-    }
-    QApplication::quit();
+        if (count > 0) {
+            output.append(buffer, count);
+            if (!output.contains(JobScheduler::SESSION_READY)) {
+                output = output.right(sizeof(JobScheduler::SESSION_READY) - 2);
+                return;
+            }
+        }
+        notifier->setEnabled(false);
+        notifier->deleteLater();
+        chuserAction->setEnabled(true);
+        if (count > 0) {
+            close();
+        } else {
+            statusBar()->showMessage(tr("The new session did not start."));
+        }
+    });
 }
 
 void MainWindow::createActions()
@@ -356,7 +401,7 @@ void MainWindow::reloadCron()
     initCron();
 }
 
-void MainWindow::saveCron()
+bool MainWindow::saveCron()
 {
 
     std::vector<std::unique_ptr<Crontab>> replacements(crontabs.size());
@@ -391,6 +436,7 @@ void MainWindow::saveCron()
         replaceTables(replacements);
     }
     saveAction->setEnabled(notSaved);
+    return !notSaved;
 }
 
 void MainWindow::dataChanged()
