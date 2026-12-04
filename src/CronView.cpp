@@ -82,6 +82,7 @@ void CronView::removeTCommand()
 {
     QModelIndex index = currentIndex();
 
+    emit commandAboutToBeRemoved();
     QModelIndex next = cronModel->removeCommand(index);
     if (next.isValid()) {
         setCurrentIndex(next);

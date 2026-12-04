@@ -104,6 +104,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(cronView, &CronView::viewSelected, tCommandEdit, &TCommandEdit::changeCurrent);
     connect(cronView, &CronView::viewSelected, variableEdit, &VariableEdit::changeCurrent);
     connect(cronView, &CronView::viewSelected, executeList, &ExecuteList::changeCurrent);
+    connect(cronView, &CronView::commandAboutToBeRemoved, executeList, &ExecuteList::clearForReload);
     connect(executeList->executeView, &ExecuteView::viewSelected, cronView, &CronView::changeCurrent);
 
     connect(cronView, &CronView::dataChanged, this, &MainWindow::dataChanged);

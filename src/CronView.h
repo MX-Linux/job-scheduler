@@ -52,6 +52,7 @@ private slots:
     void selectChanged(const QModelIndex &cur, const QModelIndex &prev);
 
 signals:
+    void commandAboutToBeRemoved();
     void viewSelected(Crontab *, TCommand *);
     void pasted(bool flg = true);
     void dataChanged();
