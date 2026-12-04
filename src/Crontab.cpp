@@ -122,6 +122,15 @@ Crontab::Backend Crontab::backend()
     return installed;
 }
 
+QString Variable::unquotedValue() const
+{
+    const QString text = value.trimmed();
+    if (text.size() >= 2 && (text.front() == '\'' || text.front() == '"') && text.back() == text.front()) {
+        return text.mid(1, text.size() - 2);
+    }
+    return text;
+}
+
 QTimeZone TCommand::scheduleTimeZone() const
 {
     const auto &vars = parent->getVariables();
@@ -134,10 +143,7 @@ QTimeZone TCommand::scheduleTimeZone() const
             continue;
         }
         if (Crontab::backend() == Crontab::Backend::Cronie) {
-            QString id = var->getValue().trimmed();
-            if (id.size() >= 2 && (id.front() == '\'' || id.front() == '"') && id.back() == id.front()) {
-                id = id.mid(1, id.size() - 2);
-            }
+            const QString id = var->unquotedValue();
             if (!id.isEmpty()) {
                 return QTimeZone(id.toUtf8());
             }

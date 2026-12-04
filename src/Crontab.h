@@ -120,6 +120,7 @@ public:
     {
         return value;
     }
+    [[nodiscard]] QString unquotedValue() const;
     void setValue(QString v)
     {
         value = std::move(v);

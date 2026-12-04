@@ -167,12 +167,14 @@ void VariableEdit::varEdited(const QString &str)
 {
     variable->setName(str);
     variableView->varDataChanged();
+    setMailCombo(crontab->getVariables());
     emit dataChanged();
 }
 void VariableEdit::valEdited(const QString &str)
 {
     variable->setValue(str);
     variableView->varDataChanged();
+    setMailCombo(crontab->getVariables());
     emit dataChanged();
 }
 void VariableEdit::varCommentChanged()
@@ -230,7 +232,7 @@ void VariableEdit::setMailVar(int flag)
     const auto &vars = crontab->getVariables();
     for (size_t i = 0; i < vars.size(); ++i) {
         if (vars[i]->getName() == QLatin1String("MAILTO")) {
-            curFlag = (vars[i]->getValue() == QLatin1String("\"\"")) ? 1 : 2;
+            curFlag = vars[i]->unquotedValue().isEmpty() ? 1 : 2;
             v = vars[i].get();
             row = static_cast<int>(i);
             break;
@@ -266,6 +268,10 @@ void VariableEdit::setMailVar(int flag)
         }
     } else if (flag == 2) {
         QString u = userCombo->currentText();
+        if (u.isEmpty()) {
+            u = Clib::uName();
+            userCombo->setCurrentIndex(userCombo->findText(u));
+        }
         if (curFlag == 0) {
             QString c = "Send mail to \"" + u + "\"";
             variableModel->insertVariable(static_cast<int>(crontab->getVariables().size()),
@@ -275,7 +281,7 @@ void VariableEdit::setMailVar(int flag)
             v->setComment("Send mail to \"" + u + "\"");
             variableModel->varDataChanged(variableModel->index(row, 0, QModelIndex()));
         } else if (curFlag == 2) {
-            if (v->getValue() != u) {
+            if (v->unquotedValue() != u) {
                 v->setValue(u);
                 v->setComment("Send mail to \"" + u + "\"");
                 variableModel->varDataChanged(variableModel->index(row, 0, QModelIndex()));
@@ -294,12 +300,13 @@ void VariableEdit::setMailCombo(const std::vector<std::unique_ptr<Variable>> &va
     for (const auto &v : var) {
         if (v->getName() == QLatin1String("MAILTO")) {
             mvar = true;
-            if (v->getValue() == QLatin1String("\"\"")) {
+            const QString recipient = v->unquotedValue();
+            if (recipient.isEmpty()) {
                 mailOffRadio->setChecked(true);
                 userCombo->setCurrentIndex(userCombo->findText(crontab->getCronOwner()));
             } else {
                 mailToRadio->setChecked(true);
-                userCombo->setCurrentIndex(userCombo->findText(v->getValue()));
+                userCombo->setCurrentIndex(userCombo->findText(recipient));
             }
             break;
         }
