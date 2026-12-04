@@ -39,7 +39,7 @@ private:
     QBitArray originalWeekBits;
 
     static QBitArray toBit(int start, int num, const QString &field, const QStringList &names = {});
-    static QString toString(const QBitArray &bit, int start);
+    static QString toString(const QBitArray &bit, int start, bool allowSteppedWildcard = true);
     static QString toTimeString(int start, int cnt, int interval);
     static QString toWeekLiteral(const QString &str);
     static QString toMonthLiteral(const QString &str);

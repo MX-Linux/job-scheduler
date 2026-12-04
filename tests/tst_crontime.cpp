@@ -139,6 +139,10 @@ void TstCronTime::preserveDayFieldSemantics()
     CronTime fullRange(QStringLiteral("0 0 1-31 * mon"));
     QCOMPARE(fullRange.getNextTime(start).date(), QDate(2026, 7, 2));
     QCOMPARE(fullRange.toString(), QStringLiteral("0 0 1-31 * 1"));
+    CronTime edited(QStringLiteral("0 0 1-29/2 * mon"));
+    edited.day.setBit(30);
+    QCOMPARE(edited.toString(), QStringLiteral("0 0 1-31/2 * 1"));
+    QCOMPARE(CronTime(edited.toString()).getNextTime(start).date(), QDate(2026, 7, 3));
 }
 
 void TstCronTime::rebootIsAnEvent()

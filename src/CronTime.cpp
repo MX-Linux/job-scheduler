@@ -107,8 +107,9 @@ QString CronTime::toString(bool literal) const
         return QStringLiteral("@reboot");
     }
 
-    const QString dom = day == originalDayBits ? originalDay : toString(day, 1);
-    const QString dow = week == originalWeekBits ? originalWeek : toString(week, 0);
+    // A leading '*' changes how cron combines the two day fields.
+    const QString dom = day == originalDayBits ? originalDay : toString(day, 1, originalDay.startsWith('*'));
+    const QString dow = week == originalWeekBits ? originalWeek : toString(week, 0, originalWeek.startsWith('*'));
     const QString months = toString(month, 1);
     return QStringList{toString(minute, 0), toString(hour, 0), dom,
                        literal ? toMonthLiteral(months) : months, literal ? toWeekLiteral(dow) : dow}.join(' ');
@@ -175,7 +176,7 @@ QString CronTime::toTimeString(int start, int cnt, int interval)
     return QStringLiteral("%1-%2/%3").arg(start).arg(start + (cnt - 1) * interval).arg(interval);
 }
 
-QString CronTime::toString(const QBitArray &bit, int start)
+QString CronTime::toString(const QBitArray &bit, int start, bool allowSteppedWildcard)
 {
     if (isFill(bit)) {
         return "*";
@@ -208,7 +209,7 @@ QString CronTime::toString(const QBitArray &bit, int start)
             space_cnt++;
         }
     }
-    if (first_pnt == 0 && cnt > 2 && ((interval_cnt + 1) * cnt) >= size) {
+    if (allowSteppedWildcard && first_pnt == 0 && cnt > 2 && ((interval_cnt + 1) * cnt) >= size) {
         lst << QStringLiteral("*/%1").arg(interval_cnt + 1);
     } else {
         lst << toTimeString(first_pnt + start, cnt, interval_cnt + 1);
