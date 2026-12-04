@@ -21,12 +21,18 @@ makedepends=('cmake' 'ninja' 'qt6-tools')
 source=("${pkgname}_${pkgver}.tar.xz")
 sha256sums=('SKIP')
 
-# dpkg-source packed this tarball from a directory called "src", so that - not
-# ${pkgname}-${pkgver} - is what it unpacks to.
-_srcdir="src"
+# Debian native archives take their top-level name from the build checkout.
+_enter_source_tree() {
+    local projects=("$srcdir"/*/CMakeLists.txt)
+    if (( ${#projects[@]} != 1 )) || [[ ! -f ${projects[0]} ]]; then
+        echo "Expected one extracted Job Scheduler source tree in $srcdir" >&2
+        return 1
+    fi
+    cd -- "${projects[0]%/*}"
+}
 
 build() {
-    cd "${srcdir}/${_srcdir}"
+    _enter_source_tree || return 1
 
     rm -rf build
 
@@ -41,7 +47,7 @@ build() {
 }
 
 package() {
-    cd "${srcdir}/${_srcdir}"
+    _enter_source_tree || return 1
 
     install -Dm755 build/job-scheduler "${pkgdir}/usr/bin/job-scheduler"
 
