@@ -11,6 +11,7 @@
 
 #include <QList>
 #include <QString>
+#include <QTimeZone>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -33,16 +34,18 @@ class TCommand : public CronType
 {
 public:
     TCommand() = default;
-    TCommand(QString t, QString u, QString cmnd, QString cmnt, Crontab *p)
+    TCommand(QString t, QString u, QString cmnd, QString cmnt, Crontab *p, size_t variableCount = 0)
         : CronType(CronType::COMMAND),
           time(std::move(t)),
           user(std::move(u)),
           command(std::move(cmnd)),
           comment(std::move(cmnt)),
-          parent(p)
+          parent(p),
+          variablesAtLoad(variableCount)
     {
     }
     ~TCommand() = default;
+    [[nodiscard]] QTimeZone scheduleTimeZone() const;
 
     [[nodiscard]] const QString &getTime() const
     {
@@ -91,6 +94,7 @@ private:
     QString command;
     QString comment;
     Crontab *parent {};
+    size_t variablesAtLoad {};
 };
 
 class Variable
@@ -138,6 +142,8 @@ private:
 class Crontab : public CronType
 {
 public:
+    enum class Backend { Debian, Cronie, Other, Unavailable };
+    static Backend backend();
     Crontab() = default;
     explicit Crontab(const QString &user);
     ~Crontab();

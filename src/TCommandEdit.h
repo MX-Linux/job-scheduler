@@ -27,13 +27,13 @@ public:
 
 public slots:
     void changeCurrent(Crontab *cron, TCommand *cmnd);
+    void resetExeTime();
 
 private slots:
     void commandEdited(const QString &str);
     void timeEdited(const QString &str);
     void userChanged(int index);
     void commentEdited();
-    void resetExeTime();
     void doTimeDialog();
 
 signals:

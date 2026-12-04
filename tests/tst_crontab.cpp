@@ -20,6 +20,7 @@ private slots:
     void assignmentValuesSurviveSave();
     void staleWriterCannotReplaceCrontab();
     void invalidUtf8PreventsSave();
+    void cronieTimeZoneFollowsAssignments();
     void scopedVariablesPreventLossySave();
     void trailingAndStandaloneCommentsSurviveSave();
 };
@@ -168,6 +169,28 @@ void TstCrontab::invalidUtf8PreventsSave()
     Crontab table(Clib::uName());
     QVERIFY(!table.saveRestriction().isEmpty());
     QVERIFY(!table.putCrontab());
+}
+
+void TstCrontab::cronieTimeZoneFollowsAssignments()
+{
+    QTemporaryDir dir;
+    QFile checker(dir.filePath("crontab"));
+    QVERIFY(checker.open(QIODevice::WriteOnly));
+    checker.write("#!/bin/sh\necho ' -T <file>  test a crontab file syntax'\n");
+    checker.close();
+    QVERIFY(checker.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+    const auto oldPath = qgetenv("PATH");
+    const auto restorePath = qScopeGuard([oldPath] { qputenv("PATH", oldPath); });
+    qputenv("PATH", dir.path().toUtf8() + ':' + oldPath);
+
+    Crontab scoped;
+    scoped.setup("CRON_TZ='UTC'\n@daily echo one\nCRON_TZ=Asia/Tokyo\n@daily echo two\n");
+    QCOMPARE(scoped.getTCommands()[0]->scheduleTimeZone().id(), QByteArray("UTC"));
+    QCOMPARE(scoped.getTCommands()[1]->scheduleTimeZone().id(), QByteArray("Asia/Tokyo"));
+    Crontab editable;
+    editable.setup("CRON_TZ=Asia/Tokyo\n@daily echo one\n");
+    editable.getVariables().back()->setValue("America/New_York");
+    QCOMPARE(editable.getTCommands()[0]->scheduleTimeZone().id(), QByteArray("America/New_York"));
 }
 
 QTEST_GUILESS_MAIN(TstCrontab)

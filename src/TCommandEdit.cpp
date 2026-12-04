@@ -194,7 +194,12 @@ void TCommandEdit::setExecuteList(const QString &time)
     QDate today = QDate::currentDate();
     QDate tomorrow = today.addDays(1);
     QDateTime cur(QDateTime::currentDateTime());
-    QDateTime dt = cur;
+    const auto zone = tCommand->scheduleTimeZone();
+    if (!zone.isValid()) {
+        exeLabel->setText(tr("Unknown scheduling time zone"));
+        return;
+    }
+    QDateTime dt = cur.toTimeZone(zone);
     QString str;
     for (int i : std::views::iota(0, 7)) {
         if (!str.isEmpty()) {
@@ -206,13 +211,14 @@ void TCommandEdit::setExecuteList(const QString &time)
             return;
         }
         qint64 sec = cur.secsTo(dt);
+        const QDateTime localTime = dt.toLocalTime();
         str += QStringLiteral("%1 - %2:%3 later")
-                   .arg(dt.toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm")))
+                   .arg(localTime.toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm t")))
                    .arg(sec / (60 * 60))
                    .arg((sec / 60) % 60, 2, 10, QChar('0'));
-        if (dt.date() == today) {
+        if (localTime.date() == today) {
             str += QStringLiteral(" - %1").arg(tr("Today"));
-        } else if (dt.date() == tomorrow) {
+        } else if (localTime.date() == tomorrow) {
             str += QStringLiteral(" - %1").arg(tr("Tomorrow"));
         }
     }
@@ -250,7 +256,7 @@ void TCommandEdit::userChanged(int index)
 
 void TCommandEdit::resetExeTime()
 {
-    if (timeEdit->text().isEmpty()) {
+    if (!tCommand || timeEdit->text().isEmpty()) {
         return;
     }
     setExecuteList(timeEdit->text());

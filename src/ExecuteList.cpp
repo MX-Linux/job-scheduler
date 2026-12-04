@@ -96,7 +96,12 @@ void ExecuteList::dataChanged()
             if (ct.isReboot()) {
                 rows.push_back(std::make_unique<Execute>(cc.get(), tr("At startup")));
             } else if (ct.isValid()) {
-                QDateTime next = ct.getNextTime(QDateTime::currentDateTime());
+                const auto zone = cc->scheduleTimeZone();
+                if (!zone.isValid()) {
+                    rows.push_back(std::make_unique<Execute>(cc.get(), tr("Unknown scheduling time zone"), -1));
+                    continue;
+                }
+                QDateTime next = ct.getNextTime(QDateTime::currentDateTime().toTimeZone(zone));
                 if (next.isValid()) {
                     cmnd << cc.get();
                     date << next;
@@ -122,7 +127,8 @@ void ExecuteList::dataChanged()
             if (cur > stopTime) {
                 break;
             }
-            rows.push_back(std::make_unique<Execute>(cmnd.at(p), cur.toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm"))));
+            const auto localTime = cur.toLocalTime().toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm t"));
+            rows.push_back(std::make_unique<Execute>(cmnd.at(p), localTime));
             itemCount++;
             date[p] = CronTime(cmnd.at(p)->getTime()).getNextTime(cur);
         }

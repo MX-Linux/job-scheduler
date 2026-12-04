@@ -9,6 +9,7 @@
 */
 #include <QtCore>
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
@@ -32,12 +33,8 @@ void killAndReap(QProcess &p)
 
 // Debian cron and Cronie offer different syntax-only flags. In particular,
 // Cronie's -n changes cluster settings, so only use Debian's advertised dry run.
-QString validateSystemCrontab(const QString &text, const QString &fileName)
+Crontab::Backend detectBackend(QProcess &checker)
 {
-    if (text.contains(QChar::Null) || (!text.isEmpty() && !text.endsWith('\n'))) {
-        return QObject::tr("The crontab must end with a newline and contain no NUL characters.");
-    }
-    QProcess checker;
     auto env = QProcessEnvironment::systemEnvironment();
     env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
     checker.setProcessEnvironment(env);
@@ -45,15 +42,30 @@ QString validateSystemCrontab(const QString &text, const QString &fileName)
     checker.start(QStringLiteral("crontab"), {QStringLiteral("-h")});
     if (!checker.waitForFinished(kCrontabProcessTimeoutMs)) {
         killAndReap(checker);
-        return QObject::tr("Could not start the crontab syntax checker.");
+        return Crontab::Backend::Unavailable;
     }
     const QString help = QString::fromUtf8(checker.readAll());
-    QString flag;
     if (help.contains(QRegularExpression(QStringLiteral(R"((?m)^[ \t]*-T[ \t]+[^\n]*[Tt]est)")))) {
-        flag = QStringLiteral("-T");
+        return Crontab::Backend::Cronie;
     } else if (help.contains(QRegularExpression(QStringLiteral(R"((?m)^[ \t]*-n[ \t]+\(dry run:)")))) {
-        flag = QStringLiteral("-n");
+        return Crontab::Backend::Debian;
     }
+
+    return Crontab::Backend::Other;
+}
+
+QString validateSystemCrontab(const QString &text, const QString &fileName)
+{
+    if (text.contains(QChar::Null) || (!text.isEmpty() && !text.endsWith('\n'))) {
+        return QObject::tr("The crontab must end with a newline and contain no NUL characters.");
+    }
+    QProcess checker;
+    const auto backend = detectBackend(checker);
+    if (backend == Crontab::Backend::Unavailable) {
+        return QObject::tr("Could not start the crontab syntax checker.");
+    }
+    const QString flag = backend == Crontab::Backend::Cronie ? QStringLiteral("-T")
+                       : backend == Crontab::Backend::Debian ? QStringLiteral("-n") : QString();
 
     static const QRegularExpression separator(QStringLiteral("[ \\t]+"));
     static const QRegularExpression assignment(QStringLiteral(R"(^[^= \t]+[ \t]*=)"));
@@ -89,6 +101,51 @@ QString validateSystemCrontab(const QString &text, const QString &fileName)
     return {};
 }
 } // namespace
+
+Crontab::Backend Crontab::backend()
+{
+    static const Backend installed = [] {
+        QProcess checker;
+        const auto detected = detectBackend(checker);
+        if (detected != Backend::Other) {
+            return detected;
+        }
+        // Some Cronie versions support CRON_TZ without advertising -T.
+        checker.start(QStringLiteral("crontab"), {QStringLiteral("-V")});
+        if (!checker.waitForFinished(kCrontabProcessTimeoutMs)) {
+            killAndReap(checker);
+            return Backend::Other;
+        }
+        return checker.exitCode() == 0 && checker.readAll().toLower().contains("cronie")
+            ? Backend::Cronie : Backend::Other;
+    }();
+    return installed;
+}
+
+QTimeZone TCommand::scheduleTimeZone() const
+{
+    const auto &vars = parent->getVariables();
+    // Interleaved assignments make a loaded table read-only. Editable tables
+    // have a single environment shared by every job, including new edits.
+    size_t count = parent->saveRestriction().isEmpty() ? vars.size() : std::min(vars.size(), variablesAtLoad);
+    while (count > 0) {
+        const auto &var = vars[--count];
+        if (var->getName() != QLatin1String("CRON_TZ")) {
+            continue;
+        }
+        if (Crontab::backend() == Crontab::Backend::Cronie) {
+            QString id = var->getValue().trimmed();
+            if (id.size() >= 2 && (id.front() == '\'' || id.front() == '"') && id.back() == id.front()) {
+                id = id.mid(1, id.size() - 2);
+            }
+            if (!id.isEmpty()) {
+                return QTimeZone(id.toUtf8());
+            }
+        }
+        break;
+    }
+    return QTimeZone::systemTimeZone();
+}
 
 Crontab::Crontab(const QString &user)
     : CronType(CronType::CRON),
@@ -442,7 +499,7 @@ void Crontab::setup(const QString &str)
                 }
 
                 QString cmnd = s.section(sep, n);
-                tCommands.push_back(std::make_unique<TCommand>(time, user, cmnd, list2String(cmnt), this));
+                tCommands.push_back(std::make_unique<TCommand>(time, user, cmnd, list2String(cmnt), this, variables.size()));
             }
             cmnt.clear();
         }

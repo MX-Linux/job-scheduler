@@ -116,6 +116,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(tCommandEdit, &TCommandEdit::dataChanged, executeList, &ExecuteList::dataChanged);
     connect(tCommandEdit, &TCommandEdit::dataChanged, cronView, &CronView::tCommandChanged);
     connect(variableEdit, &VariableEdit::dataChanged, this, &MainWindow::dataChanged);
+    connect(variableEdit, &VariableEdit::dataChanged, tCommandEdit, &TCommandEdit::resetExeTime);
+    connect(variableEdit, &VariableEdit::dataChanged, executeList, &ExecuteList::dataChanged);
 
     connect(deleteAction, &QAction::triggered, cronView, &CronView::removeTCommand);
     connect(copyAction, &QAction::triggered, cronView, &CronView::copyTCommand);
