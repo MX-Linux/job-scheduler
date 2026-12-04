@@ -29,7 +29,7 @@ ExecuteList::ExecuteList(int maxN, int maxD, std::vector<std::unique_ptr<Crontab
       maxDate(maxD),
       crontabs(cron)
 {
-    executeModel = new ExecuteModel(&executes, this);
+    executeModel = new ExecuteModel(this);
     QHBoxLayout *h = nullptr;
     QPushButton *resetButton = nullptr;
     auto *numSpinBox = new QSpinBox(this);
@@ -127,8 +127,7 @@ void ExecuteList::dataChanged()
             if (cur > stopTime) {
                 break;
             }
-            const auto localTime = cur.toLocalTime().toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm t"));
-            rows.push_back(std::make_unique<Execute>(cmnd.at(p), localTime));
+            rows.push_back(std::make_unique<Execute>(cmnd.at(p), cur));
             date[p] = CronTime(cmnd.at(p)->getTime()).getNextTime(cur, debianClock);
         }
     }
@@ -148,30 +147,8 @@ void ExecuteList::changeCurrent(Crontab *cron, TCommand *cmnd)
         return;
     }
 
-    for (const auto &e : executes) {
-        e->sel = 0;
-    }
-
-    int sel = 0;
-    if (crontabs->size() > 1 && cron != nullptr) {
-        for (const auto &e : executes) {
-            if (e->tCommands->getParent() == cron) {
-                e->sel = 1;
-            }
-        }
-    }
-
-    if (cmnd != nullptr) {
-        for (const auto &e : executes) {
-            if (e->tCommands == cmnd) {
-                e->sel = 2;
-                sel++;
-            }
-        }
-    }
-
-    countLabel->setText(QStringLiteral("%1/%2").arg(sel).arg(executes.size()));
-    executeModel->doSort();
+    const int selected = executeModel->highlight(crontabs->size() > 1 ? cron : nullptr, cmnd);
+    countLabel->setText(QStringLiteral("%1/%2").arg(selected).arg(executeModel->rowCount({})));
 }
 
 void ExecuteList::numChanged(int num)

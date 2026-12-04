@@ -9,6 +9,7 @@
 */
 #pragma once
 
+#include <QDateTime>
 #include <QString>
 #include <utility>
 
@@ -26,9 +27,15 @@ public:
     }
 
     ~Execute() = default;
+    Execute(TCommand *command, const QDateTime &when)
+        : Execute(command, when.toLocalTime().toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm t")))
+    {
+        scheduledAt = when;
+    }
 
     TCommand *tCommands = nullptr;
     QString exeTime{};
+    QDateTime scheduledAt;
     int flag = 0; // 0:Normal, -1:Time format error,
     int sel = 0;  // 1:Selecting(Cron) 2:Selecting(Command)
 };

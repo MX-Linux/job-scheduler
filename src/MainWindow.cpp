@@ -148,7 +148,11 @@ MainWindow::MainWindow(QWidget *parent)
     setCentralWidget(spl);
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow()
+{
+    // The views can request row data during teardown and borrow commands from crontabs.
+    delete takeCentralWidget();
+}
 
 void MainWindow::changeUser()
 {

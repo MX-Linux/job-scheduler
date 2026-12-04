@@ -26,3 +26,11 @@ add_executable(tst_crontab
 target_include_directories(tst_crontab PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(tst_crontab PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME tst_crontab COMMAND tst_crontab)
+
+add_executable(tst_executemodel
+    tst_executemodel.cpp
+    ${CMAKE_SOURCE_DIR}/src/ExecuteModel.cpp
+)
+target_include_directories(tst_executemodel PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(tst_executemodel PRIVATE Qt6::Gui Qt6::Test)
+add_test(NAME tst_executemodel COMMAND tst_executemodel)

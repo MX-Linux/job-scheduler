@@ -29,8 +29,6 @@ public:
     ExecuteList(int maxN, int maxD, std::vector<std::unique_ptr<Crontab>> *cron, QWidget *parent = nullptr);
     ~ExecuteList() override;
 
-    std::vector<std::unique_ptr<Execute>> executes;
-
     int maxNum;
     int maxDate;
 

@@ -15,24 +15,26 @@
 #include <vector>
 
 class Execute;
+class Crontab;
+class TCommand;
 
 class ExecuteModel : public QAbstractItemModel
 {
     Q_OBJECT
 
 public:
-    explicit ExecuteModel(std::vector<std::unique_ptr<Execute>> *exe, QObject *parent = nullptr)
-        : QAbstractItemModel(parent),
-          executes(exe)
-    {
-    }
+    explicit ExecuteModel(QObject *parent = nullptr);
 
     ~ExecuteModel() override;
 
     enum Col { ExeTime, CronTime, User, Command };
     static Execute *getExecute(const QModelIndex &idx);
-    void doSort();
+    int highlight(const Crontab *table, const TCommand *command);
     void replaceRows(std::vector<std::unique_ptr<Execute>> rows);
+    [[nodiscard]] int rowCount(const QModelIndex &parent) const override
+    {
+        return parent.isValid() ? 0 : static_cast<int>(executes.size());
+    }
 
 private:
     [[nodiscard]] Qt::ItemFlags flags(const QModelIndex & /*index*/) const override
@@ -45,22 +47,19 @@ private:
     }
     [[nodiscard]] int columnCount(const QModelIndex & /*parent*/) const override
     {
-        return 5;
+        return Col::Command + 1;
     }
-    [[nodiscard]] int rowCount(const QModelIndex &parent) const override
+    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex &parent) const override
     {
-        return (parent.isValid() ? 0 : static_cast<int>(executes->size()));
-    }
-    [[nodiscard]] QModelIndex index(int row, int column, const QModelIndex & /*parent*/) const override
-    {
-        return createIndex(row, column, executes->at(row).get());
+        return hasIndex(row, column, parent) ? createIndex(row, column, executes[row].get()) : QModelIndex();
     }
 
     [[nodiscard]] QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
     [[nodiscard]] QVariant data(const QModelIndex &index, int role) const override;
     void sort(int column, Qt::SortOrder order = Qt::AscendingOrder) override;
 
-    std::vector<std::unique_ptr<Execute>> *executes;
+    void sortRows();
+    std::vector<std::unique_ptr<Execute>> executes;
     int sortColumn {0};
     Qt::SortOrder sortOrder {Qt::AscendingOrder};
 };

@@ -21,8 +21,8 @@ ExecuteView::ExecuteView(ExecuteModel *model, QWidget *parent)
 {
     setModel(executeModel);
 
-    header()->setSortIndicatorShown(true);
-    header()->setSectionsClickable(true);
+    header()->setSortIndicator(ExecuteModel::ExeTime, Qt::AscendingOrder);
+    setSortingEnabled(true);
 
     setRootIsDecorated(false);
 
