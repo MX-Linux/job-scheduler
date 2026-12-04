@@ -84,6 +84,7 @@ CronTime::CronTime(const QString &tstr)
     }
 
     originalDay = slist.at(2);
+    fixedClockTime = !slist.at(0).startsWith('*') && !slist.at(1).startsWith('*');
     originalWeek = slist.at(4);
     for (int i = 0; i < 7; ++i) {
         originalWeek.replace(WeekNames.at(i), QString::number(i));
@@ -238,16 +239,55 @@ bool CronTime::isFill(const QBitArray &bit)
     return ret;
 }
 
-//
-// this module is key of overall performance,
-// but i won't change so far.
-//
-QDateTime CronTime::getNextTime(const QDateTime &dtime) const
+QDateTime CronTime::getNextTime(const QDateTime &dtime, bool debianClock) const
 {
-    if (reboot || !bValid) {
+    if (reboot || !bValid || !dtime.isValid()) {
         return {};
     }
-    QDateTime tm = dtime.addSecs(60 - dtime.time().second());
+    const QTimeZone zone = dtime.timeZone();
+    if (!debianClock || !fixedClockTime || !zone.hasTransitions()) {
+        return nextCalendarTime(dtime);
+    }
+
+    // Match the wall-clock fields on a calendar without gaps or repeated hours.
+    // Then map that nominal time to the instant Debian cron will run it.
+    QDateTime wall = nextCalendarTime(QDateTime(dtime.date(), dtime.time(), QTimeZone::utc()));
+    while (wall.isValid()) {
+        QDateTime next(wall.date(), wall.time(), zone);
+        const auto transitions = zone.transitions(wall.addDays(-1), wall.addDays(1));
+        for (const auto &transition : transitions) {
+            const auto utc = transition.atUtc;
+            const int oldOffset = zone.offsetFromUtc(utc.addSecs(-1));
+            const int shift = transition.offsetFromUtc - oldOffset;
+            const auto before = utc.addSecs(oldOffset);
+            const auto after = utc.addSecs(transition.offsetFromUtc);
+            if (wall < std::min(before, after) || wall >= std::max(before, after)) {
+                continue;
+            }
+            if (std::abs(shift) >= 3 * 3600) {
+                return nextCalendarTime(dtime);
+            }
+            if (shift > 0) {
+                return utc.toTimeZone(zone);
+            }
+            // Only the first occurrence of a repeated local minute runs.
+            next = wall.addSecs(-oldOffset).toTimeZone(zone);
+            if (next <= dtime) {
+                wall = before.addSecs(-60);
+            }
+            break;
+        }
+        if (next.isValid() && next > dtime) {
+            return next;
+        }
+        wall = nextCalendarTime(wall);
+    }
+    return {};
+}
+
+QDateTime CronTime::nextCalendarTime(const QDateTime &dtime) const
+{
+    QDateTime tm = dtime.addMSecs(60000 - dtime.time().second() * 1000 - dtime.time().msec());
     QTime clear(0, 0);
     // Cron uses the spelling of the two day fields to choose OR versus AND.
     // A stepped wildcard and an explicit range can select identical bits.

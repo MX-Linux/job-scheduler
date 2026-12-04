@@ -86,6 +86,7 @@ void ExecuteList::dataChanged()
     }
 
     QDateTime stopTime = QDateTime::currentDateTime().addDays(maxDate);
+    const bool debianClock = Crontab::backend() == Crontab::Backend::Debian;
 
     std::vector<std::unique_ptr<Execute>> rows;
     QList<TCommand *> cmnd;
@@ -101,7 +102,7 @@ void ExecuteList::dataChanged()
                     rows.push_back(std::make_unique<Execute>(cc.get(), tr("Unknown scheduling time zone"), -1));
                     continue;
                 }
-                QDateTime next = ct.getNextTime(QDateTime::currentDateTime().toTimeZone(zone));
+                QDateTime next = ct.getNextTime(QDateTime::currentDateTime().toTimeZone(zone), debianClock);
                 if (next.isValid()) {
                     cmnd << cc.get();
                     date << next;
@@ -130,7 +131,7 @@ void ExecuteList::dataChanged()
             const auto localTime = cur.toLocalTime().toString(QStringLiteral("yyyy-MM-dd(ddd) hh:mm t"));
             rows.push_back(std::make_unique<Execute>(cmnd.at(p), localTime));
             itemCount++;
-            date[p] = CronTime(cmnd.at(p)->getTime()).getNextTime(cur);
+            date[p] = CronTime(cmnd.at(p)->getTime()).getNextTime(cur, debianClock);
         }
     }
 

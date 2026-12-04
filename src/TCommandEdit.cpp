@@ -200,12 +200,13 @@ void TCommandEdit::setExecuteList(const QString &time)
         return;
     }
     QDateTime dt = cur.toTimeZone(zone);
+    const bool debianClock = Crontab::backend() == Crontab::Backend::Debian;
     QString str;
     for (int i : std::views::iota(0, 7)) {
         if (!str.isEmpty()) {
             str += '\n';
         }
-        dt = cronTime.getNextTime(dt);
+        dt = cronTime.getNextTime(dt, debianClock);
         if (!dt.isValid()) {
             exeLabel->setText("\n\n   " + tr("No matching schedule") + "\n\n\n");
             return;

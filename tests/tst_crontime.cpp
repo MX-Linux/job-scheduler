@@ -1,6 +1,7 @@
 #include "CronTime.h"
 
 #include <QTest>
+#include <QTimeZone>
 
 class TstCronTime : public QObject
 {
@@ -17,6 +18,7 @@ private slots:
     void namedSchedulesExpandCorrectly();
     void dayOfMonthAndDayOfWeekMatchWithOr();
     void preserveDayFieldSemantics();
+    void debianDaylightSavingTransitions();
     void dayOfMonthOnlyMatchesWhenDayOfWeekIsWild();
 };
 
@@ -143,6 +145,22 @@ void TstCronTime::preserveDayFieldSemantics()
     edited.day.setBit(30);
     QCOMPARE(edited.toString(), QStringLiteral("0 0 1-31/2 * 1"));
     QCOMPARE(CronTime(edited.toString()).getNextTime(start).date(), QDate(2026, 7, 3));
+}
+
+void TstCronTime::debianDaylightSavingTransitions()
+{
+    const QTimeZone ny("America/New_York");
+    const CronTime spring("30 2 * * *");
+    const QDateTime march7(QDate(2026, 3, 7), QTime(3, 0), ny);
+    const QDateTime catchUp(QDate(2026, 3, 8), QTime(3, 0), ny);
+    QCOMPARE(spring.getNextTime(march7, true), catchUp);
+    QCOMPARE(spring.getNextTime(catchUp, true), QDateTime(QDate(2026, 3, 9), QTime(2, 30), ny));
+    const QDateTime first = QDateTime(QDate(2026, 11, 1), QTime(5, 30), QTimeZone::utc()).toTimeZone(ny);
+    const QDateTime second = first.addSecs(3600);
+    const CronTime autumn("30 1 * * *");
+    QCOMPARE(autumn.getNextTime(first.addSecs(-60), true), first);
+    QCOMPARE(autumn.getNextTime(second.addSecs(-60), true), QDateTime(QDate(2026, 11, 2), QTime(1, 30), ny));
+    QCOMPARE(CronTime("*/30 1 * * *").getNextTime(second.addSecs(-60), true), second);
 }
 
 void TstCronTime::rebootIsAnEvent()
