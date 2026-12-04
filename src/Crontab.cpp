@@ -166,12 +166,8 @@ QString Crontab::getCrontab(const QString &user)
     return text;
 }
 
-bool Crontab::putCrontab(const QString &text)
+bool Crontab::matchesLoadedText()
 {
-    if (!readOnlyReason.isEmpty()) {
-        estr = readOnlyReason;
-        return false;
-    }
     const QString currentText = getCrontab(cronOwner);
     if (!estr.isEmpty()) {
         return false;
@@ -180,15 +176,20 @@ bool Crontab::putCrontab(const QString &text)
         estr = QObject::tr("%1 changed outside Job Scheduler. Reload the schedule before saving.").arg(cronOwner);
         return false;
     }
+    return true;
+}
+
+bool Crontab::putCrontab(const QString &text)
+{
+    if (!readOnlyReason.isEmpty()) {
+        estr = readOnlyReason;
+        return false;
+    }
     if (isSystemCron(cronOwner)) {
         // Write to a temp file in the same directory (so the final rename is
         // an atomic same-filesystem replace) instead of truncating the live
         // file in place, which could leave it empty/partial on interruption.
         QFileInfo targetInfo(cronOwner);
-        if (targetInfo.isSymLink()) {
-            estr = QObject::tr("Cannot replace the symbolic link %1. Edit its target directly.").arg(cronOwner);
-            return false;
-        }
         QTemporaryFile tmp(targetInfo.absolutePath() + "/." + targetInfo.fileName() + ".XXXXXX");
         tmp.setAutoRemove(false);
         if (!tmp.open()) {
@@ -232,12 +233,24 @@ bool Crontab::putCrontab(const QString &text)
         // destination on the same filesystem.
         const QByteArray tmpPath = QFile::encodeName(tmpFileName);
         const QByteArray targetPath = QFile::encodeName(cronOwner);
+        if (QFileInfo(cronOwner).isSymLink()) {
+            estr = QObject::tr("Cannot replace the symbolic link %1. Edit its target directly.").arg(cronOwner);
+            QFile::remove(tmpFileName);
+            return false;
+        }
+        if (!matchesLoadedText()) {
+            QFile::remove(tmpFileName);
+            return false;
+        }
         if (::rename(tmpPath.constData(), targetPath.constData()) != 0) {
             estr = QStringLiteral("can't replace %1\n\n%2").arg(cronOwner, QString::fromLocal8Bit(strerror(errno)));
             QFile::remove(tmpFileName);
             return false;
         }
     } else {
+        if (!matchesLoadedText()) {
+            return false;
+        }
         QTemporaryDir directory;
         if (!directory.isValid()) {
             estr = QStringLiteral("can't create temporary directory\n\n%1").arg(directory.errorString());

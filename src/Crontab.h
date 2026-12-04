@@ -202,6 +202,7 @@ public:
     }
 
 private:
+    bool matchesLoadedText();
     QString loadedText;
     QString trailingComments;
     QString readOnlyReason;
