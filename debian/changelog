@@ -1,3 +1,23 @@
+job-scheduler (26.12) mx; urgency=medium
+
+  * Preserve commands, variables and comments when saving. Protect schedules
+    from incomplete writes and conflicting edits, and open them read-only when
+    saving could damage them.
+  * Keep calendar rules intact when editing jobs and flag invalid schedules.
+    Reload now picks up changes made outside Job Scheduler.
+  * Show "Don't send" in the mail settings when MAILTO is empty.
+  * Show startup jobs and preview run times using Cronie time zones and Debian
+    cron's daylight saving rules.
+  * Fix Job List sorting, selection counts and crashes when deleting jobs or
+    saving multiple schedules.
+  * When root drags a job from one user's schedule to another, prompt to save
+    both schedules. Filter /etc/cron.d files by Debian cron's naming rules and
+    let root choose which user runs each job.
+  * Fix Start as Root on Wayland. Keep the current window open if the switch
+    is cancelled.
+
+ -- Adrian <adrian@mxlinux.org>  Fri, 04 Dec 2026 14:49:46 -0500
+
 job-scheduler (26.07) mx; urgency=medium
 
   * Warn when a task's command cannot be found, without preventing the task from

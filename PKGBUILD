@@ -1,6 +1,6 @@
 # Maintainer: Adrian <adrian@mxlinux.org>
 pkgname=job-scheduler
-pkgver=26.07
+pkgver=26.12
 pkgrel=1
 pkgdesc="Graphical job scheduling utility for cron"
 arch=('x86_64' 'i686')

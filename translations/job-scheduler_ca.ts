@@ -39,6 +39,16 @@
         <source>&amp;Update</source>
         <translation>Act&amp;ualitza</translation>
     </message>
+    <message>
+        <location filename="../src/ExecuteList.cpp" line="96"/>
+        <source>No matching schedule</source>
+        <translation>No hi ha cap planificació concordant</translation>
+    </message>
+    <message>
+        <location filename="../src/ExecuteList.cpp" line="99"/>
+        <source>Time Format Error</source>
+        <translation>Error de Format d&apos;Hora</translation>
+    </message>
 </context>
 <context>
     <name>ExecuteModel</name>
@@ -82,185 +92,205 @@
     </message>
     <message>
         <location filename="../src/MainWindow.cpp" line="99"/>
-        <location filename="../src/MainWindow.cpp" line="194"/>
-        <location filename="../src/MainWindow.cpp" line="254"/>
-        <location filename="../src/MainWindow.cpp" line="275"/>
-        <location filename="../src/MainWindow.cpp" line="344"/>
+        <location filename="../src/MainWindow.cpp" line="112"/>
+        <location filename="../src/MainWindow.cpp" line="119"/>
+        <location filename="../src/MainWindow.cpp" line="124"/>
+        <location filename="../src/MainWindow.cpp" line="129"/>
+        <location filename="../src/MainWindow.cpp" line="207"/>
+        <location filename="../src/MainWindow.cpp" line="270"/>
+        <location filename="../src/MainWindow.cpp" line="291"/>
+        <location filename="../src/MainWindow.cpp" line="360"/>
         <source>Job Scheduler</source>
         <translation>Planificador de tasques</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="126"/>
+        <location filename="../src/MainWindow.cpp" line="112"/>
+        <source>Failed to start job-scheduler-launcher.</source>
+        <translation>Ha fallat en iniciar el llançador del planificador de tasques.</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="119"/>
+        <location filename="../src/MainWindow.cpp" line="124"/>
+        <source>Failed to determine the login user.</source>
+        <translation>Ha fallat en determinar l&apos;usuari d&apos;inici de sessió.</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="129"/>
+        <source>Failed to start job-scheduler as %1.</source>
+        <translation>Ha fallat en iniciar el planificador de tasques com a %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="139"/>
         <source>&amp;File</source>
         <translation>&amp;Fitxer</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="127"/>
+        <location filename="../src/MainWindow.cpp" line="140"/>
         <source>File</source>
         <translation>Fitxer </translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="130"/>
+        <location filename="../src/MainWindow.cpp" line="143"/>
         <source>&amp;New Item</source>
         <translation>Ítem &amp;Nou</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="131"/>
+        <location filename="../src/MainWindow.cpp" line="144"/>
         <source>Ctrl+N</source>
         <translation>Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="134"/>
+        <location filename="../src/MainWindow.cpp" line="147"/>
         <source>&amp;Reload</source>
         <translation>To&amp;rna a carregar</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="135"/>
+        <location filename="../src/MainWindow.cpp" line="148"/>
         <source>Ctrl+R</source>
         <translation>Ctrl+R</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="137"/>
+        <location filename="../src/MainWindow.cpp" line="150"/>
         <source>&amp;Save</source>
         <translation>&amp;Desa</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="138"/>
+        <location filename="../src/MainWindow.cpp" line="151"/>
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="141"/>
+        <location filename="../src/MainWindow.cpp" line="154"/>
         <source>Start as &amp;Root</source>
         <translation>Inici com a &amp;Root</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="143"/>
+        <location filename="../src/MainWindow.cpp" line="156"/>
         <source>Start as &amp;Regular user</source>
         <translation>Inici com a &amp;Usuari normal</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="145"/>
+        <location filename="../src/MainWindow.cpp" line="158"/>
         <source>Ctrl+U</source>
         <translation>Ctrl+U</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="148"/>
+        <location filename="../src/MainWindow.cpp" line="161"/>
         <source>E&amp;xit</source>
         <translation>&amp;Surt</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="149"/>
+        <location filename="../src/MainWindow.cpp" line="162"/>
         <source>Ctrl+Q</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="156"/>
+        <location filename="../src/MainWindow.cpp" line="169"/>
         <source>&amp;Edit</source>
         <translation>E&amp;dita</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="157"/>
+        <location filename="../src/MainWindow.cpp" line="170"/>
         <source>Edit</source>
         <translation>Edita</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="159"/>
+        <location filename="../src/MainWindow.cpp" line="172"/>
         <source>Cu&amp;t</source>
         <translation>&amp;Talla</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="160"/>
+        <location filename="../src/MainWindow.cpp" line="173"/>
         <source>Ctrl+X</source>
         <translation>Ctrl+X</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="162"/>
+        <location filename="../src/MainWindow.cpp" line="175"/>
         <source>&amp;Copy</source>
         <translation>&amp;Còpia </translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="163"/>
+        <location filename="../src/MainWindow.cpp" line="176"/>
         <source>Ctrl+C</source>
         <translation>Ctrl+C</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="165"/>
+        <location filename="../src/MainWindow.cpp" line="178"/>
         <source>&amp;Paste</source>
         <translation>Co&amp;pia</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="166"/>
+        <location filename="../src/MainWindow.cpp" line="179"/>
         <source>Ctrl+V</source>
         <translation>Ctrl+V</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="169"/>
+        <location filename="../src/MainWindow.cpp" line="182"/>
         <source>&amp;Delete</source>
         <translation>&amp;Esborra</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="170"/>
+        <location filename="../src/MainWindow.cpp" line="183"/>
         <source>Del</source>
         <translation>Supr</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="181"/>
-        <location filename="../src/MainWindow.cpp" line="183"/>
+        <location filename="../src/MainWindow.cpp" line="194"/>
+        <location filename="../src/MainWindow.cpp" line="196"/>
         <source>&amp;Help</source>
         <translation>&amp;Ajuda</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="182"/>
+        <location filename="../src/MainWindow.cpp" line="195"/>
         <source>&amp;About</source>
         <translation>&amp;Quant a</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="255"/>
+        <location filename="../src/MainWindow.cpp" line="271"/>
         <source>Not saved since last change.
 Are you OK to reload?</source>
         <translation>No s&apos;ha desat des del darrer canvi.
 D&apos;acord en tornar a carregar?</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="344"/>
+        <location filename="../src/MainWindow.cpp" line="360"/>
         <source>Not saved since last change.
 Are you OK to exit?</source>
         <translation>No s&apos;ha desat des del darrer canvi.
 D&apos;acord en sortir?</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="357"/>
+        <location filename="../src/MainWindow.cpp" line="373"/>
         <source>About Job Scheduler</source>
         <translation>Quant a Planificador de Tasques</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="358"/>
+        <location filename="../src/MainWindow.cpp" line="374"/>
         <source>&lt;b&gt;Job Scheduler&lt;/b&gt;</source>
         <translation>&lt;b&gt;Planificador de Tasques&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="358"/>
+        <location filename="../src/MainWindow.cpp" line="374"/>
         <source>Version: %1</source>
         <translation>Versió: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="359"/>
+        <location filename="../src/MainWindow.cpp" line="375"/>
         <source>Job Scheduler is based upon qroneko 0.5.4, released in 2005 by korewaisai (&lt;a href=&quot;mailto:korewaisai@yahoo.co.jp&quot;&gt;korewaisai@yahoo.co.jp&lt;/a&gt;)</source>
         <translation>El Planificador de Tasques està basat en qroneko 0.5.4, editat el 2005 per korewaisai (&lt;a href=&quot;mailto:korewaisai@yahoo.co.jp&quot;&gt;korewaisai@yahoo.co.jp&lt;/a&gt;)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="362"/>
+        <location filename="../src/MainWindow.cpp" line="378"/>
         <source>Original project page: %1</source>
         <translation>Pàgina original del projecte: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="366"/>
+        <location filename="../src/MainWindow.cpp" line="382"/>
         <source>MX project page: %1</source>
         <translation>Pàgina del projecte de MX: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="371"/>
+        <location filename="../src/MainWindow.cpp" line="387"/>
         <source>%1 License</source>
         <translation>Llicència de %1</translation>
     </message>
@@ -326,52 +356,57 @@ D&apos;acord en sortir?</translation>
 <context>
     <name>TCommandEdit</name>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="43"/>
+        <location filename="../src/TCommandEdit.cpp" line="52"/>
         <source>User:</source>
         <translation>Usuari: </translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="51"/>
+        <location filename="../src/TCommandEdit.cpp" line="60"/>
         <source>Time:</source>
         <translation>Hora: </translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="55"/>
+        <location filename="../src/TCommandEdit.cpp" line="64"/>
         <source>Time String E&amp;ditor</source>
         <translation>E&amp;ditor de la cadena horària</translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="60"/>
+        <location filename="../src/TCommandEdit.cpp" line="69"/>
         <source>Command:</source>
         <translation>Ordre: </translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="66"/>
+        <location filename="../src/TCommandEdit.cpp" line="76"/>
         <source>Comment:</source>
         <translation>Comentari: </translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="69"/>
+        <location filename="../src/TCommandEdit.cpp" line="79"/>
         <source>Job Schedule:</source>
         <translation>Planificació de Taques:</translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="132"/>
+        <location filename="../src/TCommandEdit.cpp" line="178"/>
+        <source>Warning: &quot;%1&quot; was not found</source>
+        <translation>Atenció: No he trobat &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/TCommandEdit.cpp" line="187"/>
         <source>Time Format Error</source>
         <translation>Error del format d&apos;hora</translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="146"/>
+        <location filename="../src/TCommandEdit.cpp" line="201"/>
         <source>No matching schedule</source>
         <translation>No hi ha cap planificació coincident</translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="155"/>
+        <location filename="../src/TCommandEdit.cpp" line="210"/>
         <source>Today</source>
         <translation>Avui</translation>
     </message>
     <message>
-        <location filename="../src/TCommandEdit.cpp" line="157"/>
+        <location filename="../src/TCommandEdit.cpp" line="212"/>
         <source>Tomorrow</source>
         <translation>Demà</translation>
     </message>
@@ -444,6 +479,11 @@ D&apos;acord en sortir?</translation>
         <translation>D&apos;ac&amp;ord</translation>
     </message>
     <message>
+        <location filename="../src/TimeDialog.cpp" line="188"/>
+        <source>Time format error</source>
+        <translation>Error de format d&apos;hora</translation>
+    </message>
+    <message>
         <location filename="../src/TimeDialog.cpp" line="189"/>
         <source>The current time expression is invalid. Please fix it or cancel.</source>
         <translation>L&apos;expressió del temps actual no és vàlida. Si us plau, esmeneu-la o cancel·leu.</translation>
@@ -452,52 +492,52 @@ D&apos;acord en sortir?</translation>
 <context>
     <name>VariableEdit</name>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="50"/>
+        <location filename="../src/VariableEdit.cpp" line="49"/>
         <source>Variables</source>
         <translation>Variables</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="55"/>
+        <location filename="../src/VariableEdit.cpp" line="54"/>
         <source>Mail:</source>
         <translation>Correu:</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="56"/>
+        <location filename="../src/VariableEdit.cpp" line="55"/>
         <source>Don&apos;t send</source>
         <translation>No enviïs</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="57"/>
+        <location filename="../src/VariableEdit.cpp" line="56"/>
         <source>Send</source>
         <translation>Envia</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="58"/>
+        <location filename="../src/VariableEdit.cpp" line="57"/>
         <source>To</source>
         <translation>A </translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="70"/>
+        <location filename="../src/VariableEdit.cpp" line="69"/>
         <source>&amp;New</source>
         <translation>&amp;Nou</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="73"/>
+        <location filename="../src/VariableEdit.cpp" line="72"/>
         <source>&amp;Delete</source>
         <translation>&amp;Esborra</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="81"/>
+        <location filename="../src/VariableEdit.cpp" line="80"/>
         <source>Name:</source>
         <translation>Nom: </translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="86"/>
+        <location filename="../src/VariableEdit.cpp" line="85"/>
         <source>Value:</source>
         <translation>Valor:</translation>
     </message>
     <message>
-        <location filename="../src/VariableEdit.cpp" line="89"/>
+        <location filename="../src/VariableEdit.cpp" line="88"/>
         <source>Comment:</source>
         <translation>Comentari: </translation>
     </message>
