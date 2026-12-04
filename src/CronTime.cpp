@@ -354,6 +354,10 @@ QString CronTime::toWeekLiteral(const QString &str)
                 ep = ret.length();
             }
             int n = ret.mid(sp, ep - sp).toInt();
+            if (n == 7 && sp > 0 && ret.at(sp - 1) == '-') {
+                // "Sun" parses as zero and would turn 5-7 into a descending range.
+                return str;
+            }
             ret = ret.replace(sp, ep - sp, upcaseHead(WeekNames.at(n)));
         }
     }

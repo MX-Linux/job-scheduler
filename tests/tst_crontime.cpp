@@ -18,6 +18,7 @@ private slots:
     void namedSchedulesExpandCorrectly();
     void dayOfMonthAndDayOfWeekMatchWithOr();
     void preserveDayFieldSemantics();
+    void sundayRangeSurvivesLiteralFormatting();
     void debianDaylightSavingTransitions();
     void dayOfMonthOnlyMatchesWhenDayOfWeekIsWild();
 };
@@ -145,6 +146,16 @@ void TstCronTime::preserveDayFieldSemantics()
     edited.day.setBit(30);
     QCOMPARE(edited.toString(), QStringLiteral("0 0 1-31/2 * 1"));
     QCOMPARE(CronTime(edited.toString()).getNextTime(start).date(), QDate(2026, 7, 3));
+}
+
+void TstCronTime::sundayRangeSurvivesLiteralFormatting()
+{
+    CronTime weekend("0 0 * * 5-7");
+    weekend.minute.setBit(1);
+    const CronTime edited(weekend.toString(true));
+    QVERIFY(edited.isValid());
+    QCOMPARE(edited.week, weekend.week);
+    QCOMPARE(edited.minute, weekend.minute);
 }
 
 void TstCronTime::debianDaylightSavingTransitions()
