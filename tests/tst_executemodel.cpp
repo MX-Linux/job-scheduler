@@ -10,6 +10,7 @@ class TstExecuteModel : public QObject
 
 private slots:
     void sortKeepsSelectedOccurrence();
+    void sortsRepeatedHourByInstant();
 };
 
 void TstExecuteModel::sortKeepsSelectedOccurrence()
@@ -32,6 +33,33 @@ void TstExecuteModel::sortKeepsSelectedOccurrence()
     QCOMPARE(model.highlight(nullptr, &first), 1);
     viewModel.sort(ExecuteModel::ExeTime, Qt::AscendingOrder);
     QCOMPARE(selection, viewModel.index(0, ExecuteModel::Command));
+}
+
+void TstExecuteModel::sortsRepeatedHourByInstant()
+{
+    TCommand job("15,45 * * * *", "user", "report", {}, nullptr);
+    const QDateTime start(QDate(2026, 11, 1), QTime(5, 45), QTimeZone::utc());
+
+    // During the autumn clock change in New York the later occurrence has
+    // an earlier wall time. Supply the labels independently of the host zone.
+    auto earlier = std::make_unique<Execute>(&job, start);
+    auto later = std::make_unique<Execute>(&job, start.addSecs(1800));
+    earlier->exeTime = "01:45 EDT";
+    later->exeTime = "01:15 EST";
+    std::vector<std::unique_ptr<Execute>> rows;
+    rows.push_back(std::move(later));
+    rows.push_back(std::move(earlier));
+
+    ExecuteModel model;
+    QAbstractItemModel &viewModel = model;
+    model.replaceRows(std::move(rows));
+    QPersistentModelIndex selection(viewModel.index(0, ExecuteModel::ExeTime));
+    QCOMPARE(selection.data().toString(), QStringLiteral("01:45 EDT"));
+    viewModel.sort(ExecuteModel::ExeTime, Qt::DescendingOrder);
+    QCOMPARE(viewModel.index(0, ExecuteModel::ExeTime).data().toString(), QStringLiteral("01:15 EST"));
+    QCOMPARE(selection.row(), 1);
+    QCOMPARE(selection.data().toString(), QStringLiteral("01:45 EDT"));
+    QCOMPARE(model.highlight(nullptr, &job), 2);
 }
 
 QTEST_GUILESS_MAIN(TstExecuteModel)
