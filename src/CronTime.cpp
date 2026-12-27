@@ -83,12 +83,16 @@ CronTime::CronTime(const QString &tstr)
         week[7] = true;
     }
 
+    originalMinute = slist.at(0);
+    originalHour = slist.at(1);
     originalDay = slist.at(2);
-    fixedClockTime = !slist.at(0).startsWith('*') && !slist.at(1).startsWith('*');
+    fixedClockTime = !originalMinute.startsWith('*') && !originalHour.startsWith('*');
     originalWeek = slist.at(4);
     for (int i = 0; i < 7; ++i) {
         originalWeek.replace(WeekNames.at(i), QString::number(i));
     }
+    originalMinuteBits = minute;
+    originalHourBits = hour;
     originalDayBits = day;
     originalWeekBits = week;
     bValid = true;
@@ -108,11 +112,14 @@ QString CronTime::toString(bool literal) const
         return QStringLiteral("@reboot");
     }
 
+    // Debian cron treats leading '*' differently across clock changes.
+    const QString minutes = minute == originalMinuteBits ? originalMinute : toString(minute, 0, originalMinute.startsWith('*'));
+    const QString hours = hour == originalHourBits ? originalHour : toString(hour, 0, originalHour.startsWith('*'));
     // A leading '*' changes how cron combines the two day fields.
     const QString dom = day == originalDayBits ? originalDay : toString(day, 1, originalDay.startsWith('*'));
     const QString dow = week == originalWeekBits ? originalWeek : toString(week, 0, originalWeek.startsWith('*'));
     const QString months = toString(month, 1);
-    return QStringList{toString(minute, 0), toString(hour, 0), dom,
+    return QStringList{minutes, hours, dom,
                        literal ? toMonthLiteral(months) : months, literal ? toWeekLiteral(dow) : dow}.join(' ');
 }
 

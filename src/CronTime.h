@@ -34,8 +34,12 @@ private:
     bool reboot = false;
     bool fixedClockTime = false;
     bool bValid;
+    QString originalMinute;
+    QString originalHour;
     QString originalDay;
     QString originalWeek;
+    QBitArray originalMinuteBits;
+    QBitArray originalHourBits;
     QBitArray originalDayBits;
     QBitArray originalWeekBits;
     QDateTime nextCalendarTime(const QDateTime &dtime) const;

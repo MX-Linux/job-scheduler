@@ -172,6 +172,16 @@ void TstCronTime::debianDaylightSavingTransitions()
     QCOMPARE(autumn.getNextTime(first.addSecs(-60), true), first);
     QCOMPARE(autumn.getNextTime(second.addSecs(-60), true), QDateTime(QDate(2026, 11, 2), QTime(1, 30), ny));
     QCOMPARE(CronTime("*/30 1 * * *").getNextTime(second.addSecs(-60), true), second);
+
+    for (bool literal : {false, true}) {
+        const CronTime minutes("0-59/15 2 * * *");
+        QCOMPARE(CronTime(minutes.toString(literal)).getNextTime(catchUp.addSecs(-60), true), catchUp);
+        const CronTime hours("30 0-23 * * *");
+        QCOMPARE(CronTime(hours.toString(literal)).getNextTime(second.addSecs(-60), true),
+                 QDateTime(QDate(2026, 11, 1), QTime(2, 30), ny));
+        const CronTime wildcard("*/30 1 * * *");
+        QCOMPARE(CronTime(wildcard.toString(literal)).getNextTime(second.addSecs(-60), true), second);
+    }
 }
 
 void TstCronTime::rebootIsAnEvent()
